@@ -1,0 +1,41 @@
+id: azure-nsg-ssh-open
+name: Azure NSG Allows SSH from Internet
+description: Network Security Group allows SSH (port 22) from any source (*)
+severity: critical
+provider: azure
+service: network
+resource_type: network_security_group
+is_active: true
+
+compliance_frameworks:
+  - CIS Microsoft Azure Foundations Benchmark v1.4.0 - 6.2
+  - NIST CSF - PR.AC-3
+
+conditions:
+  - field: security_rules
+    operator: any
+    match: contains
+    value:
+      destination_port_range: "22"
+      source_address_prefix: "*"
+      access: Allow
+
+remediation:
+  description: Restrict SSH access to specific IP addresses or remove the rule
+  cli: |
+    az network nsg rule delete \
+      --resource-group <resource-group> \
+      --nsg-name {{resource.name}} \
+      --name <rule-name>
+
+  console: |
+    1. Navigate to Azure Portal
+    2. Go to Network Security Groups
+    3. Select the NSG
+    4. Go to Inbound security rules
+    5. Find the rule allowing SSH from *
+    6. Either delete it or modify the source to specific IPs
+    7. Save changes
+
+references:
+  - https://docs.microsoft.com/en-us/azure/virtual-network/network-security-groups-overview

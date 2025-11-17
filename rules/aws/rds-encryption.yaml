@@ -1,0 +1,47 @@
+id: aws-rds-encryption
+name: RDS Instance Without Encryption at Rest
+description: RDS database instance does not have encryption at rest enabled
+severity: high
+provider: aws
+service: rds
+resource_type: db_instance
+is_active: true
+
+compliance_frameworks:
+  - CIS AWS Foundations Benchmark v1.4.0 - 3.1
+  - NIST CSF - PR.DS-1
+  - PCI DSS - Requirement 3.4
+
+conditions:
+  - field: StorageEncrypted
+    operator: not_equals
+    value: true
+
+remediation:
+  description: Enable encryption at rest for RDS instance (requires creating new instance from snapshot)
+  cli: |
+    # Create encrypted snapshot
+    aws rds create-db-snapshot \
+      --db-instance-identifier {{resource.name}} \
+      --db-snapshot-identifier {{resource.name}}-snapshot
+
+    # Copy snapshot with encryption
+    aws rds copy-db-snapshot \
+      --source-db-snapshot-identifier {{resource.name}}-snapshot \
+      --target-db-snapshot-identifier {{resource.name}}-encrypted \
+      --kms-key-id <your-kms-key-id>
+
+    # Restore from encrypted snapshot
+    aws rds restore-db-instance-from-db-snapshot \
+      --db-instance-identifier {{resource.name}}-encrypted \
+      --db-snapshot-identifier {{resource.name}}-encrypted
+
+  console: |
+    1. Create a snapshot of the existing RDS instance
+    2. Copy the snapshot and enable encryption during copy
+    3. Restore a new RDS instance from the encrypted snapshot
+    4. Update application connection strings
+    5. Delete the old unencrypted instance
+
+references:
+  - https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Overview.Encryption.html

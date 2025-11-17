@@ -1,0 +1,37 @@
+id: azure-sql-tde
+name: Azure SQL Database Without Transparent Data Encryption
+description: SQL database does not have Transparent Data Encryption (TDE) enabled
+severity: high
+provider: azure
+service: sql
+resource_type: database
+is_active: true
+
+compliance_frameworks:
+  - CIS Microsoft Azure Foundations Benchmark v1.4.0 - 4.1.2
+  - NIST CSF - PR.DS-1
+
+conditions:
+  - field: transparent_data_encryption.status
+    operator: not_equals
+    value: Enabled
+
+remediation:
+  description: Enable Transparent Data Encryption for the SQL database
+  cli: |
+    az sql db tde set \
+      --resource-group <resource-group> \
+      --server <server-name> \
+      --database {{resource.name}} \
+      --status Enabled
+
+  console: |
+    1. Navigate to Azure Portal
+    2. Go to SQL databases
+    3. Select the database
+    4. Go to Transparent data encryption under Security
+    5. Turn on Data encryption
+    6. Save
+
+references:
+  - https://docs.microsoft.com/en-us/azure/azure-sql/database/transparent-data-encryption-tde-overview

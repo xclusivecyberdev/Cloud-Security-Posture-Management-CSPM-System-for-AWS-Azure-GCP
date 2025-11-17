@@ -1,0 +1,35 @@
+id: gcp-sql-public-ip
+name: GCP Cloud SQL Instance Has Public IP
+description: Cloud SQL instance is configured with a public IP address
+severity: high
+provider: gcp
+service: sql
+resource_type: instance
+is_active: true
+
+compliance_frameworks:
+  - CIS Google Cloud Platform Foundation Benchmark v1.3.0 - 6.6
+  - NIST CSF - PR.AC-5
+
+conditions:
+  - field: settings.ip_configuration.ipv4_enabled
+    operator: equals
+    value: true
+
+remediation:
+  description: Disable public IP and use Cloud SQL Proxy or Private IP
+  cli: |
+    gcloud sql instances patch {{resource.name}} \
+      --no-assign-ip
+
+  console: |
+    1. Navigate to Google Cloud Console
+    2. Go to Cloud SQL
+    3. Select the instance
+    4. Click Edit
+    5. Under Connections, uncheck Public IP
+    6. Configure Private IP if needed
+    7. Save
+
+references:
+  - https://cloud.google.com/sql/docs/mysql/configure-private-ip

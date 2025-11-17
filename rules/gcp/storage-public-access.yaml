@@ -1,0 +1,35 @@
+id: gcp-storage-public-access
+name: GCP Storage Bucket Allows Public Access
+description: Cloud Storage bucket is publicly accessible, potentially exposing sensitive data
+severity: critical
+provider: gcp
+service: storage
+resource_type: bucket
+is_active: true
+
+compliance_frameworks:
+  - CIS Google Cloud Platform Foundation Benchmark v1.3.0 - 5.1
+  - NIST CSF - PR.DS-5
+
+conditions:
+  - field: iam_policy.bindings
+    operator: any
+    match: contains
+    value:
+      members: allUsers
+
+remediation:
+  description: Remove public access from the bucket
+  cli: |
+    gsutil iam ch -d allUsers {{resource.resource_arn}}
+
+  console: |
+    1. Navigate to Google Cloud Console
+    2. Go to Cloud Storage
+    3. Select the bucket
+    4. Go to Permissions tab
+    5. Remove any entries with "allUsers" or "allAuthenticatedUsers"
+    6. Save
+
+references:
+  - https://cloud.google.com/storage/docs/access-control/making-data-public

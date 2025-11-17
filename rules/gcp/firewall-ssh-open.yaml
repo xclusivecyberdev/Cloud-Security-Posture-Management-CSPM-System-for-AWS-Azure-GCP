@@ -1,0 +1,40 @@
+id: gcp-firewall-ssh-open
+name: GCP Firewall Allows SSH from Internet
+description: Firewall rule allows SSH (port 22) from 0.0.0.0/0
+severity: critical
+provider: gcp
+service: compute
+resource_type: firewall
+is_active: true
+
+compliance_frameworks:
+  - CIS Google Cloud Platform Foundation Benchmark v1.3.0 - 3.7
+  - NIST CSF - PR.AC-3
+
+conditions:
+  - field: allowed
+    operator: any
+    match: contains
+    value:
+      ip_protocol: tcp
+      ports: ["22"]
+  - field: source_ranges
+    operator: contains
+    value: "0.0.0.0/0"
+
+remediation:
+  description: Restrict SSH access to specific IP ranges
+  cli: |
+    gcloud compute firewall-rules update {{resource.name}} \
+      --source-ranges=<your-ip>/32
+
+  console: |
+    1. Navigate to Google Cloud Console
+    2. Go to VPC Network > Firewall
+    3. Select the firewall rule
+    4. Click Edit
+    5. Change Source IP ranges from 0.0.0.0/0 to specific IPs
+    6. Save
+
+references:
+  - https://cloud.google.com/vpc/docs/firewalls

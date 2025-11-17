@@ -1,0 +1,42 @@
+id: aws-iam-user-mfa
+name: IAM User Without MFA
+description: IAM user does not have Multi-Factor Authentication (MFA) enabled
+severity: high
+provider: aws
+service: iam
+resource_type: user
+is_active: true
+
+compliance_frameworks:
+  - CIS AWS Foundations Benchmark v1.4.0 - 1.10
+  - NIST CSF - PR.AC-7
+
+conditions:
+  - field: MFADevices
+    operator: is_empty
+
+remediation:
+  description: Enable MFA for the IAM user
+  cli: |
+    # For virtual MFA device
+    aws iam create-virtual-mfa-device \
+      --virtual-mfa-device-name {{resource.name}}-mfa \
+      --outfile /tmp/QRCode.png
+
+    aws iam enable-mfa-device \
+      --user-name {{resource.name}} \
+      --serial-number arn:aws:iam::ACCOUNT-ID:mfa/{{resource.name}}-mfa \
+      --authentication-code1 123456 \
+      --authentication-code2 789012
+
+  console: |
+    1. Sign in to AWS Management Console
+    2. Navigate to IAM console
+    3. Choose Users
+    4. Select the user
+    5. Choose Security credentials tab
+    6. Next to Assigned MFA device, choose Manage
+    7. Follow the wizard to set up MFA device
+
+references:
+  - https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_mfa_enable.html

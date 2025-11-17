@@ -1,0 +1,36 @@
+id: azure-storage-public-access
+name: Azure Storage Account Allows Public Blob Access
+description: Storage account allows public access to blobs, potentially exposing sensitive data
+severity: critical
+provider: azure
+service: storage
+resource_type: storage_account
+is_active: true
+
+compliance_frameworks:
+  - CIS Microsoft Azure Foundations Benchmark v1.4.0 - 3.7
+  - NIST CSF - PR.DS-5
+
+conditions:
+  - field: blob_properties.allow_blob_public_access
+    operator: equals
+    value: true
+
+remediation:
+  description: Disable public blob access at the storage account level
+  cli: |
+    az storage account update \
+      --name {{resource.name}} \
+      --resource-group <resource-group> \
+      --allow-blob-public-access false
+
+  console: |
+    1. Navigate to Azure Portal
+    2. Go to Storage Accounts
+    3. Select the storage account
+    4. Go to Configuration under Settings
+    5. Set "Allow Blob public access" to Disabled
+    6. Save changes
+
+references:
+  - https://docs.microsoft.com/en-us/azure/storage/blobs/anonymous-read-access-prevent

@@ -1,0 +1,52 @@
+id: aws-sg-ssh-open
+name: Security Group Allows SSH from Internet
+description: Security group allows SSH (port 22) access from 0.0.0.0/0, exposing instances to brute force attacks
+severity: critical
+provider: aws
+service: ec2
+resource_type: security_group
+is_active: true
+
+compliance_frameworks:
+  - CIS AWS Foundations Benchmark v1.4.0 - 5.2
+  - NIST CSF - PR.AC-3
+
+conditions:
+  - field: IpPermissions
+    operator: any
+    match: contains
+    value:
+      FromPort: 22
+      IpRanges:
+        - CidrIp: "0.0.0.0/0"
+
+remediation:
+  description: Restrict SSH access to specific IP addresses or use AWS Systems Manager Session Manager
+  cli: |
+    # Remove open SSH rule
+    aws ec2 revoke-security-group-ingress \
+      --group-id {{resource.resource_id}} \
+      --protocol tcp \
+      --port 22 \
+      --cidr 0.0.0.0/0
+
+    # Add restricted rule (replace with your IP)
+    aws ec2 authorize-security-group-ingress \
+      --group-id {{resource.resource_id}} \
+      --protocol tcp \
+      --port 22 \
+      --cidr <your-ip>/32
+
+  console: |
+    1. Open EC2 console
+    2. Navigate to Security Groups
+    3. Select the security group
+    4. Go to Inbound rules tab
+    5. Find the rule allowing SSH (port 22) from 0.0.0.0/0
+    6. Click Edit inbound rules
+    7. Either delete the rule or change the source to a specific IP range
+    8. Save rules
+
+references:
+  - https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/security-group-rules.html
+  - https://docs.aws.amazon.com/systems-manager/latest/userguide/session-manager.html

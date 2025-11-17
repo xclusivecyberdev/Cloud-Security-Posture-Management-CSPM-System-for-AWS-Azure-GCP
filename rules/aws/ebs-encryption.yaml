@@ -1,0 +1,41 @@
+id: aws-ebs-encryption
+name: EBS Volume Without Encryption
+description: EBS volume is not encrypted, potentially exposing data at rest
+severity: high
+provider: aws
+service: ebs
+resource_type: volume
+is_active: true
+
+compliance_frameworks:
+  - CIS AWS Foundations Benchmark v1.4.0 - 2.2.1
+  - NIST CSF - PR.DS-1
+
+conditions:
+  - field: Encrypted
+    operator: not_equals
+    value: true
+
+remediation:
+  description: Create encrypted snapshot and restore as encrypted volume
+  cli: |
+    # Create snapshot
+    aws ec2 create-snapshot \
+      --volume-id {{resource.resource_id}} \
+      --description "Snapshot for encryption"
+
+    # Copy snapshot with encryption
+    aws ec2 copy-snapshot \
+      --source-region <region> \
+      --source-snapshot-id <snapshot-id> \
+      --encrypted \
+      --kms-key-id <your-kms-key>
+
+  console: |
+    1. Create a snapshot of the unencrypted volume
+    2. Copy the snapshot and enable encryption
+    3. Create a new volume from the encrypted snapshot
+    4. Detach old volume and attach new encrypted volume
+
+references:
+  - https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/EBSEncryption.html
